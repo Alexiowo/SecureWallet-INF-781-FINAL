@@ -25,7 +25,7 @@ export class TransfersService {
         private readonly auditLogsService: AuditLogsService,
 
         private readonly dataSource: DataSource,
-         private readonly authService: AuthService,
+        private readonly authService: AuthService,
 
     ) { }
     async transfer(
@@ -122,21 +122,7 @@ export class TransfersService {
         ip?: string,
         userAgent?: string,
     ) {
-        const user = await this.usersService.findById(userId);
 
-        if (user?.mfaEnabled) {
-
-            if (!code) {
-                throw new BadRequestException(
-                    'Debe ingresar el código MFA',
-                );
-            }
-
-            await this.authService.validateMfa(
-                userId,
-                code,
-            );
-        }
 
 
 
@@ -151,6 +137,28 @@ export class TransfersService {
                 throw new BadRequestException(
                     'Transferencia no encontrada',
                 );
+            }
+            const user = await this.usersService.findById(userId);
+
+            // Solo pedir MFA si el monto es mayor a 500 Bs.
+            if (
+                Number(transaction.amount) > 500 &&
+                user?.mfaEnabled
+            ) {
+
+                if (!code) {
+
+                    throw new BadRequestException(
+                        'Las transferencias mayores a Bs. 500 requieren un código MFA.',
+                    );
+
+                }
+
+                await this.authService.validateMfa(
+                    userId,
+                    code,
+                );
+
             }
 
             if (transaction.confirmed) {

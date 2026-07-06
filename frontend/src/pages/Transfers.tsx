@@ -4,31 +4,35 @@ import TransferConfirmModal from "../components/TransferConfirmModal";
 
 export default function Transfers() {
 
-  const [recipient,setRecipient]=useState("");
+  const [recipient, setRecipient] = useState("");
 
-  const [amount,setAmount]=useState("");
+  const [amount, setAmount] = useState("");
 
-  const [transferId,setTransferId]=useState("");
+  const [transferId, setTransferId] = useState("");
 
-  const [modalOpen,setModalOpen]=useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [requireMfa, setRequireMfa] = useState(false);
 
-  async function createTransfer(){
+  async function createTransfer() {
 
-    try{
 
-      const response=await api.post("/transfers",{
+    try {
+
+      const response = await api.post("/transfers", {
 
         recipient,
 
-        amount:Number(amount),
+        amount: Number(amount),
 
       });
 
       setTransferId(response.data.transferId);
+      setRequireMfa(Number(amount) > 500);
+
 
       setModalOpen(true);
 
-    }catch(error:any){
+    } catch (error: any) {
 
       alert(
 
@@ -42,9 +46,9 @@ export default function Transfers() {
 
   }
 
-  async function confirmTransfer(code:string){
+  async function confirmTransfer(code: string) {
 
-    try{
+    try {
 
       await api.post(
 
@@ -66,7 +70,7 @@ export default function Transfers() {
 
       setAmount("");
 
-    }catch(error:any){
+    } catch (error: any) {
 
       alert(
 
@@ -80,18 +84,17 @@ export default function Transfers() {
 
   }
 
-  return(
+  return (
 
     <>
 
       <TransferConfirmModal
-
         open={modalOpen}
-
-        onClose={()=>setModalOpen(false)}
-
+        requireMfa={requireMfa}
+        recipient={recipient}
+        amount={Number(amount)}
+        onClose={() => setModalOpen(false)}
         onConfirm={confirmTransfer}
-
       />
 
       <div className="max-w-xl">
@@ -118,7 +121,7 @@ export default function Transfers() {
 
               value={recipient}
 
-              onChange={(e)=>setRecipient(e.target.value)}
+              onChange={(e) => setRecipient(e.target.value)}
 
             />
 
@@ -140,7 +143,7 @@ export default function Transfers() {
 
               value={amount}
 
-              onChange={(e)=>setAmount(e.target.value)}
+              onChange={(e) => setAmount(e.target.value)}
 
             />
 
