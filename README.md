@@ -1,4 +1,4 @@
-# 💳 SecureWallet
+#  SecureWallet
 
 Sistema web seguro para la gestión de una billetera virtual desarrollado como proyecto de Seguridad Informática.
 
@@ -387,6 +387,9 @@ El proyecto incluye una colección Postman con:
 ---
 
 #  Autor
+ALEJANDRA SORIA GALVARRO MENCHACA 
+ISRAEL FUERTES SIERRA
+ANAHI GUTIERREZ CARDENAS 
 
 Proyecto desarrollado para la materia de Seguridad Informática.
 
